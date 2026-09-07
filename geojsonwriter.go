@@ -38,7 +38,7 @@ func (w *GeoJSONWriter) WriteGeometry(g *Geom, indent int) string {
 	return C.GoString(cGeoJSONStr)
 }
 
-func (c *Context) destroyGeoJSONWriter(cGeoJSONWriter *C.struct_GEOSGeoJSONWriter_t) {
+func (c *contextState) destroyGeoJSONWriter(cGeoJSONWriter *C.struct_GEOSGeoJSONWriter_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSGeoJSONWriter_destroy_r(c.cHandle, cGeoJSONWriter)

@@ -79,7 +79,7 @@ func (p *BufParams) SetSingleSided(singleSided bool) *BufParams {
 	return p
 }
 
-func (c *Context) destroyBufParams(cBufParams *C.struct_GEOSBufParams_t) {
+func (c *contextState) destroyBufParams(cBufParams *C.struct_GEOSBufParams_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSBufferParams_destroy_r(c.cHandle, cBufParams)

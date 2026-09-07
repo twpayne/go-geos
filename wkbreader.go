@@ -40,7 +40,7 @@ func (r *WKBReader) Read(wkb []byte) (*Geom, error) {
 	return r.context.newGeom(C.GEOSWKBReader_read_r(r.context.cHandle, r.cWKBReader, (*C.uchar)(pWkb), C.size_t(len(wkb))), nil), r.context.err
 }
 
-func (c *Context) destroyWKBReader(cWKBReader *C.struct_GEOSWKBReader_t) {
+func (c *contextState) destroyWKBReader(cWKBReader *C.struct_GEOSWKBReader_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSWKBReader_destroy_r(c.cHandle, cWKBReader)

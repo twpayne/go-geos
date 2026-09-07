@@ -518,7 +518,7 @@ func (c *Context) newNonNilGeom(cGeom *C.struct_GEOSGeom_t, owner *Geom) *Geom {
 	return c.newGeom(cGeom, owner)
 }
 
-func (c *Context) destroyGeom(cGeom *C.struct_GEOSGeom_t) {
+func (c *contextState) destroyGeom(cGeom *C.struct_GEOSGeom_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSGeom_destroy_r(c.cHandle, cGeom)

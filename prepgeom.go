@@ -262,7 +262,7 @@ func (pg *PrepGeom) Within(g *Geom) bool {
 	}
 }
 
-func (c *Context) destroyPrepGeom(cPrepGeom *C.struct_GEOSPrepGeom_t) {
+func (c *contextState) destroyPrepGeom(cPrepGeom *C.struct_GEOSPrepGeom_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSPreparedGeom_destroy_r(c.cHandle, cPrepGeom)

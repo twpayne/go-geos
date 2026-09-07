@@ -39,7 +39,7 @@ func (r *GeoJSONReader) ReadGeometry(geoJSON string) (*Geom, error) {
 	return r.context.newGeom(C.GEOSGeoJSONReader_readGeometry_r(r.context.cHandle, r.cGeoJSONReader, geoJSONCStr), nil), r.context.err
 }
 
-func (c *Context) destroyGeoJSONReader(cGeoJSONReader *C.struct_GEOSGeoJSONReader_t) {
+func (c *contextState) destroyGeoJSONReader(cGeoJSONReader *C.struct_GEOSGeoJSONReader_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSGeoJSONReader_destroy_r(c.cHandle, cGeoJSONReader)
