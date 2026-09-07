@@ -159,7 +159,7 @@ func (t *STRtree) Remove(g *Geom, value any) bool {
 	}
 }
 
-func (c *Context) destroySTRtree(cSTRtree *C.struct_GEOSSTRtree_t) {
+func (c *contextState) destroySTRtree(cSTRtree *C.struct_GEOSSTRtree_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSSTRtree_destroy_r(c.cHandle, cSTRtree)

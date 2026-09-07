@@ -304,7 +304,7 @@ func (c *Context) newNonNilCoordSeq(cCoordSeq *C.struct_GEOSCoordSeq_t) *CoordSe
 	return c.newCoordSeqInternal(cCoordSeq, nil)
 }
 
-func (c *Context) destroyCoordSeq(cCoordSeq *C.struct_GEOSCoordSeq_t) {
+func (c *contextState) destroyCoordSeq(cCoordSeq *C.struct_GEOSCoordSeq_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSCoordSeq_destroy_r(c.cHandle, cCoordSeq)

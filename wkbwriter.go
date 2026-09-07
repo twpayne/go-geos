@@ -67,7 +67,7 @@ func (w *WKBWriter) Write(g *Geom) []byte {
 	return C.GoBytes(unsafe.Pointer(cWKBBuf), C.int(size))
 }
 
-func (c *Context) destroyWKBWriter(cWKBWriter *C.struct_GEOSWKBWriter_t) {
+func (c *contextState) destroyWKBWriter(cWKBWriter *C.struct_GEOSWKBWriter_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSWKBWriter_destroy_r(c.cHandle, cWKBWriter)

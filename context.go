@@ -15,9 +15,8 @@ import (
 
 // A Context is a context.
 type Context struct {
-	mutex              sync.Mutex
-	cHandle            C.GEOSContextHandle_t
-	refCount           *atomic.Int64
+	*contextState
+
 	ewkbWithSRIDWriter func() *WKBWriter
 	geoJSONReader      func() *GeoJSONReader
 	geoJSONWriter      func() *GeoJSONWriter
@@ -25,26 +24,38 @@ type Context struct {
 	wkbReader          func() *WKBReader
 	wktReader          func() *WKTReader
 	wktWriter          func() *WKTWriter
-	err                error
-	errPHandle         cgo.Handle
+}
+
+// contextState owns native resources but never points back to Context or its
+// cached readers/writers. Cleanup callbacks retain only this state, otherwise
+// a cached object's cleanup would keep that same object reachable via Context.
+type contextState struct {
+	*contextError
+
+	mutex       sync.Mutex
+	cHandle     C.GEOSContextHandle_t
+	refCount    *atomic.Int64
+	errPHandle  cgo.Handle
+	errUserdata unsafe.Pointer
+}
+
+// The cgo handle roots the error cell. Allocate it separately so retaining the
+// cell cannot retain contextState (an interior pointer would retain its owner).
+type contextError struct {
+	err error
 }
 
 // NewContext returns a new Context.
 func NewContext() *Context {
 	cHandle := C.GEOS_init_r()
 	var refCount atomic.Int64
-	c := &Context{
-		cHandle:  cHandle,
-		refCount: &refCount,
-	}
+	c := &Context{contextState: &contextState{
+		contextError: new(contextError),
+		cHandle:      cHandle,
+		refCount:     &refCount,
+	}}
 	c.ref()
-	runtime.AddCleanup(c, func(cHandle C.GEOSContextHandle_t) {
-		// Inline unref here so that the cleanup function does not hold a
-		// reference to c.
-		if refCount.Add(-1) == 0 {
-			C.finishGEOS_r(cHandle)
-		}
-	}, cHandle)
+	runtime.AddCleanup(c, (*contextState).releaseContext, c.contextState)
 	c.ewkbWithSRIDWriter = sync.OnceValue(func() *WKBWriter {
 		return c.NewWKBWriter(
 			WithWKBWriterFlavor(WKBFlavorExtended),
@@ -70,13 +81,12 @@ func NewContext() *Context {
 		return c.NewWKTWriter()
 	})
 	c.errPHandle = cgo.NewHandle(&c.err)
-	runtime.AddCleanup(c, cgo.Handle.Delete, c.errPHandle)
-	// FIXME golangci-lint complains about the following line saying: Error:
-	// dupSubExpr: suspicious identical LHS and RHS for `==` operator (gocritic)
-	// As the line does not contain an `==` operator, disable gocritic on this
-	// line.
-	//nolint:gocritic
-	C.GEOSContext_setErrorMessageHandler_r(c.cHandle, C.GEOSMessageHandler_r(C.c_errorMessageHandler), unsafe.Pointer(&c.errPHandle))
+	// GEOS retains userdata until the last native object is destroyed. Store
+	// the integer handle in C memory, rather than retaining an unpinned Go
+	// pointer or deleting the handle while child cleanups can still use it.
+	c.errUserdata = C.malloc(C.size_t(unsafe.Sizeof(c.errPHandle)))
+	*(*cgo.Handle)(c.errUserdata) = c.errPHandle
+	C.GEOSContext_setErrorMessageHandler_r(c.cHandle, C.GEOSMessageHandler_r(C.c_errorMessageHandler), c.errUserdata)
 	return c
 }
 
@@ -197,15 +207,26 @@ func (c *Context) cGeomsLocked(geoms []*Geom) (**C.struct_GEOSGeom_t, func()) {
 }
 
 // ref increases c's reference count by 1.
-func (c *Context) ref() {
+func (c *contextState) ref() {
 	c.refCount.Add(1)
+}
+
+// A method's deferred unlock retains the native state, but not necessarily
+// Context. Serialize context release with in-flight GEOS calls, just like the
+// cleanup of every child resource.
+func (c *contextState) releaseContext() {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	c.unref()
 }
 
 // unref decreases c's reference count by 1 and finishes c if its reference
 // count becomes zero.
-func (c *Context) unref() {
+func (c *contextState) unref() {
 	if c.refCount.Add(-1) == 0 {
 		C.finishGEOS_r(c.cHandle)
+		c.errPHandle.Delete()
+		C.free(c.errUserdata)
 	}
 }
 

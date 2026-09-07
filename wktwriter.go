@@ -37,7 +37,7 @@ func (w *WKTWriter) Write(g *Geom) string {
 	return C.GoString(cWKTStr)
 }
 
-func (c *Context) destroyWKTWriter(cWKTWriter *C.struct_GEOSWKTWriter_t) {
+func (c *contextState) destroyWKTWriter(cWKTWriter *C.struct_GEOSWKTWriter_t) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 	C.GEOSWKTWriter_destroy_r(c.cHandle, cWKTWriter)
