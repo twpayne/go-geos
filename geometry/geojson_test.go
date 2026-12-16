@@ -37,3 +37,13 @@ func TestGeoJSON(t *testing.T) {
 		})
 	}
 }
+
+func TestGeoJSONGeometryCollection(t *testing.T) {
+	g := mustNewGeometryFromWKT(t, "GEOMETRYCOLLECTION (POINT (1 2), LINESTRING (3 4, 5 6), POINT (7 8))")
+	actual, err := json.Marshal(g)
+	assert.NoError(t, err)
+	assert.Equal(t, `{"type":"GeometryCollection","geometries":[`+
+		`{"type":"Point","coordinates":[1,2]},`+
+		`{"type":"LineString","coordinates":[[3,4],[5,6]]},`+
+		`{"type":"Point","coordinates":[7,8]}]}`, string(actual))
+}
