@@ -15,7 +15,7 @@ func (g *Geom) Area() float64 {
 	defer g.context.mutex.Unlock()
 	var area float64
 	if C.GEOSArea_r(g.context.cHandle, g.cGeom, (*C.double)(&area)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return area
 }
@@ -122,7 +122,7 @@ func (g *Geom) Contains(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -156,7 +156,7 @@ func (g *Geom) CoveredBy(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -172,7 +172,7 @@ func (g *Geom) Covers(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -188,7 +188,7 @@ func (g *Geom) Crosses(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -231,7 +231,7 @@ func (g *Geom) Disjoint(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -252,7 +252,7 @@ func (g *Geom) Distance(other *Geom) float64 {
 	defer g.context.mutex.Unlock()
 	var distance float64
 	if C.GEOSDistance_r(g.context.cHandle, g.cGeom, other.cGeom, (*C.double)(&distance)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return distance
 }
@@ -265,7 +265,7 @@ func (g *Geom) DistanceIndexed(other *Geom) float64 {
 	defer g.context.mutex.Unlock()
 	var distanceIndexed float64
 	if C.GEOSDistanceIndexed_r(g.context.cHandle, g.cGeom, other.cGeom, (*C.double)(&distanceIndexed)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return distanceIndexed
 }
@@ -282,7 +282,7 @@ func (g *Geom) DistanceWithin(other *Geom, dist float64) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -316,7 +316,7 @@ func (g *Geom) Equals(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -332,7 +332,7 @@ func (g *Geom) EqualsExact(other *Geom, tolerance float64) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -344,7 +344,7 @@ func (g *Geom) FrechetDistance(other *Geom) float64 {
 	defer g.context.mutex.Unlock()
 	var frechetDistance float64
 	if C.GEOSFrechetDistance_r(g.context.cHandle, g.cGeom, other.cGeom, (*C.double)(&frechetDistance)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return frechetDistance
 }
@@ -357,7 +357,7 @@ func (g *Geom) FrechetDistanceDensify(other *Geom, densifyFrac float64) float64 
 	defer g.context.mutex.Unlock()
 	var frechetDistanceDensify float64
 	if C.GEOSFrechetDistanceDensify_r(g.context.cHandle, g.cGeom, other.cGeom, C.double(densifyFrac), (*C.double)(&frechetDistanceDensify)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return frechetDistanceDensify
 }
@@ -374,7 +374,7 @@ func (g *Geom) HasZ() bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -386,7 +386,7 @@ func (g *Geom) HausdorffDistance(other *Geom) float64 {
 	defer g.context.mutex.Unlock()
 	var hausdorffDistance float64
 	if C.GEOSHausdorffDistance_r(g.context.cHandle, g.cGeom, other.cGeom, (*C.double)(&hausdorffDistance)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return hausdorffDistance
 }
@@ -399,7 +399,7 @@ func (g *Geom) HausdorffDistanceDensify(other *Geom, densifyFrac float64) float6
 	defer g.context.mutex.Unlock()
 	var hausdorffDistanceDensify float64
 	if C.GEOSHausdorffDistanceDensify_r(g.context.cHandle, g.cGeom, other.cGeom, C.double(densifyFrac), (*C.double)(&hausdorffDistanceDensify)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return hausdorffDistanceDensify
 }
@@ -452,7 +452,7 @@ func (g *Geom) Intersects(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -468,7 +468,7 @@ func (g *Geom) IsClosed() bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -484,7 +484,7 @@ func (g *Geom) IsEmpty() bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -500,7 +500,7 @@ func (g *Geom) IsRing() bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -516,7 +516,7 @@ func (g *Geom) IsSimple() bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -532,7 +532,7 @@ func (g *Geom) IsValid() bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -553,7 +553,7 @@ func (g *Geom) Length() float64 {
 	defer g.context.mutex.Unlock()
 	var length float64
 	if C.GEOSLength_r(g.context.cHandle, g.cGeom, (*C.double)(&length)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return length
 }
@@ -593,7 +593,7 @@ func (g *Geom) MinimumClearance() float64 {
 	defer g.context.mutex.Unlock()
 	var minimumClearance float64
 	if C.GEOSMinimumClearance_r(g.context.cHandle, g.cGeom, (*C.double)(&minimumClearance)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return minimumClearance
 }
@@ -655,7 +655,7 @@ func (g *Geom) Overlaps(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -801,7 +801,7 @@ func (g *Geom) Touches(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -853,7 +853,7 @@ func (g *Geom) Within(other *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -865,7 +865,7 @@ func (g *Geom) X() float64 {
 	defer g.context.mutex.Unlock()
 	var x float64
 	if C.GEOSGeomGetX_r(g.context.cHandle, g.cGeom, (*C.double)(&x)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return x
 }
@@ -878,7 +878,7 @@ func (g *Geom) Y() float64 {
 	defer g.context.mutex.Unlock()
 	var y float64
 	if C.GEOSGeomGetY_r(g.context.cHandle, g.cGeom, (*C.double)(&y)) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return y
 }

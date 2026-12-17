@@ -35,8 +35,8 @@ func (r *WKTReader) Read(wkt string) (*Geom, error) {
 	defer r.context.mutex.Unlock()
 	wktCStr := C.CString(wkt)
 	defer C.free(unsafe.Pointer(wktCStr))
-	r.context.err = nil
-	return r.context.newGeom(C.GEOSWKTReader_read_r(r.context.cHandle, r.cWKTReader, wktCStr), nil), r.context.err
+	*r.context.err = nil
+	return r.context.newGeom(C.GEOSWKTReader_read_r(r.context.cHandle, r.cWKTReader, wktCStr), nil), *r.context.err
 }
 
 func (c *contextState) destroyWKTReader(cWKTReader *C.struct_GEOSWKTReader_t) {

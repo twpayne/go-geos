@@ -91,7 +91,7 @@ func observeContextLifetime(t *testing.T, use func(*testing.T, *Context)) (*atom
 	if use != nil {
 		use(t, c)
 	}
-	return c.refCount, cleaned, c.errPHandle
+	return &c.refCount, cleaned, c.errPHandle
 }
 
 func TestContextLifetimeWaitsForContextLock(t *testing.T) {
@@ -112,7 +112,7 @@ func TestContextLifetimeWaitsForContextLock(t *testing.T) {
 		assert.False(t, contextHandleDeleted(state.errPHandle))
 	}()
 
-	waitForContextCleanup(t, state.refCount, cleaned, state.errPHandle)
+	waitForContextCleanup(t, &state.refCount, cleaned, state.errPHandle)
 }
 
 func lockContextForCleanup() (*contextState, weak.Pointer[Context], <-chan struct{}) {

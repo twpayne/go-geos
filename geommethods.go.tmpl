@@ -55,7 +55,7 @@ func (g *Geom) {{ .name }}() bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -71,7 +71,7 @@ func (g *Geom) {{ .name }}(other *Geom{{ range .extraArgs }}, {{ .name }} {{ .ty
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -84,7 +84,7 @@ func (g *Geom) {{ .name }}() float64 {
 	defer g.context.mutex.Unlock()
 	var {{ $varName }} float64
     if C.{{ $geosFunction }}(g.context.cHandle, g.cGeom, (*C.double)(&{{ $varName }})) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return {{ $varName }}
 }
@@ -101,7 +101,7 @@ func (g *Geom) {{ .name }}(other *Geom{{ range .extraArgs }}, {{ .name }} {{ .ty
     {{- else }}
 	var {{ $varName }} float64
 	if C.{{ $geosFunction }}(g.context.cHandle, g.cGeom, other.cGeom{{ range .extraArgs }}, {{ .type | cType }}({{ .name }}){{ end }}, (*C.double)(&{{ $varName }})) == 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return {{ $varName }}
     {{- end }}
