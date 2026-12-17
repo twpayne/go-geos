@@ -14,7 +14,7 @@ func ExamplePrepGeom() {
 	prepGeom := geom.Prepare()
 	point := geos.NewPointFromXY(190, 200)
 	if prepGeom.Intersects(point) {
-		fmt.Println("intersects")
+		_, _ = fmt.Println("intersects")
 	}
 	// Output: intersects
 }
