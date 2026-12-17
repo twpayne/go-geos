@@ -114,7 +114,7 @@ func (g *Geometry) UnmarshalJSON(data []byte) error {
 		g.Geom = geos.NewCollection(geos.TypeIDMultiPolygon, geoms)
 		return nil
 	case "MultiGeometry":
-		fallthrough // FIXME handle MultiGeometry
+		fallthrough //nolint:gocritic // FIXME handle MultiGeometry
 	default:
 		return fmt.Errorf("unsupported type: %s", geoJSON.Type)
 	}
