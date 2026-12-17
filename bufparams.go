@@ -17,7 +17,7 @@ func (c *Context) NewBufParams() *BufParams {
 	defer c.mutex.Unlock()
 	cBufParams := C.GEOSBufferParams_create_r(c.cHandle)
 	if cBufParams == nil {
-		panic(c.err)
+		panic(*c.err)
 	}
 	bufParams := &BufParams{
 		context:    c,
@@ -33,7 +33,7 @@ func (p *BufParams) SetEndCapStyle(style BufCapStyle) *BufParams {
 	p.context.mutex.Lock()
 	defer p.context.mutex.Unlock()
 	if C.GEOSBufferParams_setEndCapStyle_r(p.context.cHandle, p.cBufParams, C.int(style)) != 1 {
-		panic(p.context.err)
+		panic(*p.context.err)
 	}
 	return p
 }
@@ -43,7 +43,7 @@ func (p *BufParams) SetJoinStyle(style BufJoinStyle) *BufParams {
 	p.context.mutex.Lock()
 	defer p.context.mutex.Unlock()
 	if C.GEOSBufferParams_setJoinStyle_r(p.context.cHandle, p.cBufParams, C.int(style)) != 1 {
-		panic(p.context.err)
+		panic(*p.context.err)
 	}
 	return p
 }
@@ -53,7 +53,7 @@ func (p *BufParams) SetMitreLimit(mitreLimit float64) *BufParams {
 	p.context.mutex.Lock()
 	defer p.context.mutex.Unlock()
 	if C.GEOSBufferParams_setMitreLimit_r(p.context.cHandle, p.cBufParams, C.double(mitreLimit)) != 1 {
-		panic(p.context.err)
+		panic(*p.context.err)
 	}
 	return p
 }
@@ -64,7 +64,7 @@ func (p *BufParams) SetQuadrantSegments(quadSegs int) *BufParams {
 	p.context.mutex.Lock()
 	defer p.context.mutex.Unlock()
 	if C.GEOSBufferParams_setQuadrantSegments_r(p.context.cHandle, p.cBufParams, C.int(quadSegs)) != 1 {
-		panic(p.context.err)
+		panic(*p.context.err)
 	}
 	return p
 }
@@ -74,7 +74,7 @@ func (p *BufParams) SetSingleSided(singleSided bool) *BufParams {
 	p.context.mutex.Lock()
 	defer p.context.mutex.Unlock()
 	if C.GEOSBufferParams_setSingleSided_r(p.context.cHandle, p.cBufParams, toInt[C.int](singleSided)) != 1 {
-		panic(p.context.err)
+		panic(*p.context.err)
 	}
 	return p
 }

@@ -159,7 +159,7 @@ func (c *Context) NewPolygon(coordss [][][]float64) *Geom {
 	}()
 	cShellGeom = C.GEOSGeom_createLinearRing_r(c.cHandle, c.newGEOSCoordSeqFromCoords(coordss[0]))
 	if cShellGeom == nil {
-		panic(c.err)
+		panic(*c.err)
 	}
 	var holeGeoms **C.struct_GEOSGeom_t
 	nholes := len(coordss) - 1
@@ -168,7 +168,7 @@ func (c *Context) NewPolygon(coordss [][][]float64) *Geom {
 		for i := range holeCGeoms {
 			cHoleGeom := C.GEOSGeom_createLinearRing_r(c.cHandle, c.newGEOSCoordSeqFromCoords(coordss[i+1]))
 			if cHoleGeom == nil {
-				panic(c.err)
+				panic(*c.err)
 			}
 			holeCGeoms[i] = cHoleGeom
 		}
@@ -276,7 +276,7 @@ func (g *Geom) ReleaseCollection() []*Geom {
 	var ngeoms C.uint
 	pcGeoms := C.GEOSGeom_releaseCollection_r(g.context.cHandle, g.cGeom, &ngeoms)
 	if pcGeoms == nil {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	defer C.GEOSFree_r(g.context.cHandle, unsafe.Pointer(pcGeoms))
 	cGeoms := unsafe.Slice(pcGeoms, ngeoms)
@@ -305,7 +305,7 @@ func (g *Geom) IsValidReason() string {
 	defer g.context.mutex.Unlock()
 	reason := C.GEOSisValidReason_r(g.context.cHandle, g.cGeom)
 	if reason == nil {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	defer C.GEOSFree_r(g.context.cHandle, unsafe.Pointer(reason))
 	return C.GoString(reason)
@@ -328,7 +328,7 @@ func (g *Geom) Normalize() *Geom {
 	g.context.mutex.Lock()
 	defer g.context.mutex.Unlock()
 	if C.GEOSNormalize_r(g.context.cHandle, g.cGeom) != 0 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return g
 }
@@ -339,7 +339,7 @@ func (g *Geom) NumCoordinates() int {
 	defer g.context.mutex.Unlock()
 	numCoordinates := C.GEOSGetNumCoordinates_r(g.context.cHandle, g.cGeom)
 	if numCoordinates == -1 {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	return int(numCoordinates)
 }
@@ -402,7 +402,7 @@ func (g *Geom) RelatePattern(other *Geom, pat string) bool {
 	case 1:
 		return true
 	default:
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 }
 
@@ -464,7 +464,7 @@ func (g *Geom) Type() string {
 	defer g.context.mutex.Unlock()
 	cTypeStr := C.GEOSGeomType_r(g.context.cHandle, g.cGeom)
 	if cTypeStr == nil {
-		panic(g.context.err)
+		panic(*g.context.err)
 	}
 	defer C.GEOSFree_r(g.context.cHandle, unsafe.Pointer(cTypeStr))
 	return C.GoString(cTypeStr)
@@ -493,7 +493,7 @@ func (c *Context) newGeom(cGeom *C.struct_GEOSGeom_t, owner *Geom) *Geom {
 		numInteriorRings C.int
 	)
 	if C.c_GEOSGeomGetInfo_r(c.cHandle, cGeom, &typeID, &numGeometries, &numPoints, &numInteriorRings) == 0 {
-		panic(c.err)
+		panic(*c.err)
 	}
 	geom := &Geom{
 		context:          c,
@@ -513,7 +513,7 @@ func (c *Context) newGeom(cGeom *C.struct_GEOSGeom_t, owner *Geom) *Geom {
 
 func (c *Context) newNonNilGeom(cGeom *C.struct_GEOSGeom_t, owner *Geom) *Geom {
 	if cGeom == nil {
-		panic(c.err)
+		panic(*c.err)
 	}
 	return c.newGeom(cGeom, owner)
 }

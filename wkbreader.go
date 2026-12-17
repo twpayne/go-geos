@@ -36,8 +36,8 @@ func (r *WKBReader) Read(wkb []byte) (*Geom, error) {
 	if len(wkb) > 0 {
 		pWkb = &wkb[0]
 	}
-	r.context.err = nil
-	return r.context.newGeom(C.GEOSWKBReader_read_r(r.context.cHandle, r.cWKBReader, (*C.uchar)(pWkb), C.size_t(len(wkb))), nil), r.context.err
+	*r.context.err = nil
+	return r.context.newGeom(C.GEOSWKBReader_read_r(r.context.cHandle, r.cWKBReader, (*C.uchar)(pWkb), C.size_t(len(wkb))), nil), *r.context.err
 }
 
 func (c *contextState) destroyWKBReader(cWKBReader *C.struct_GEOSWKBReader_t) {

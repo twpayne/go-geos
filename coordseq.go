@@ -52,7 +52,7 @@ func (s *CoordSeq) IsCCW() bool {
 	case 1:
 		return cIsCCW != 0
 	default:
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 }
 
@@ -68,7 +68,7 @@ func (s *CoordSeq) Ordinate(idx, dim int) float64 {
 	}
 	var value float64
 	if C.GEOSCoordSeq_getOrdinate_r(s.context.cHandle, s.s, C.uint(idx), C.uint(dim), (*C.double)(&value)) == 0 {
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 	return value
 }
@@ -84,7 +84,7 @@ func (s *CoordSeq) SetOrdinate(idx, dim int, val float64) {
 		panic(errDimensionOutOfRange)
 	}
 	if C.GEOSCoordSeq_setOrdinate_r(s.context.cHandle, s.s, C.uint(idx), C.uint(dim), C.double(val)) == 0 {
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 }
 
@@ -99,7 +99,7 @@ func (s *CoordSeq) SetX(idx int, val float64) {
 		panic(errDimensionOutOfRange)
 	}
 	if C.GEOSCoordSeq_setX_r(s.context.cHandle, s.s, C.uint(idx), C.double(val)) == 0 {
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 }
 
@@ -114,7 +114,7 @@ func (s *CoordSeq) SetY(idx int, val float64) {
 		panic(errDimensionOutOfRange)
 	}
 	if C.GEOSCoordSeq_setY_r(s.context.cHandle, s.s, C.uint(idx), C.double(val)) == 0 {
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 }
 
@@ -129,7 +129,7 @@ func (s *CoordSeq) SetZ(idx int, val float64) {
 		panic(errDimensionOutOfRange)
 	}
 	if C.GEOSCoordSeq_setZ_r(s.context.cHandle, s.s, C.uint(idx), C.double(val)) == 0 {
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 }
 
@@ -155,7 +155,7 @@ func (s *CoordSeq) ToCoords() [][]float64 {
 		hasM = 1
 	}
 	if C.GEOSCoordSeq_copyToBuffer_r(s.context.cHandle, s.s, (*C.double)(&flatCoords[0]), hasZ, hasM) == 0 {
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 	coords := make([][]float64, s.size)
 	j := 0
@@ -178,7 +178,7 @@ func (s *CoordSeq) X(idx int) float64 {
 	}
 	var val float64
 	if C.GEOSCoordSeq_getX_r(s.context.cHandle, s.s, C.uint(idx), (*C.double)(&val)) == 0 {
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 	return val
 }
@@ -195,7 +195,7 @@ func (s *CoordSeq) Y(idx int) float64 {
 	}
 	var val float64
 	if C.GEOSCoordSeq_getY_r(s.context.cHandle, s.s, C.uint(idx), (*C.double)(&val)) == 0 {
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 	return val
 }
@@ -212,7 +212,7 @@ func (s *CoordSeq) Z(idx int) float64 {
 	}
 	var val float64
 	if C.GEOSCoordSeq_getZ_r(s.context.cHandle, s.s, C.uint(idx), (*C.double)(&val)) == 0 {
-		panic(s.context.err)
+		panic(*s.context.err)
 	}
 	return val
 }
@@ -226,10 +226,10 @@ func (c *Context) newCoordSeqInternal(cCoordSeq *C.struct_GEOSCoordSeq_t, owner 
 		size       C.uint
 	)
 	if C.GEOSCoordSeq_getDimensions_r(c.cHandle, cCoordSeq, &dimensions) == 0 {
-		panic(c.err)
+		panic(*c.err)
 	}
 	if C.GEOSCoordSeq_getSize_r(c.cHandle, cCoordSeq, &size) == 0 {
-		panic(c.err)
+		panic(*c.err)
 	}
 	coordSeq := &CoordSeq{
 		context:    c,
@@ -248,12 +248,12 @@ func (c *Context) newCoordSeqInternal(cCoordSeq *C.struct_GEOSCoordSeq_t, owner 
 func (c *Context) newCoordsFromGEOSCoordSeq(cCoordSeq *C.struct_GEOSCoordSeq_t) [][]float64 {
 	var dimensions C.uint
 	if C.GEOSCoordSeq_getDimensions_r(c.cHandle, cCoordSeq, &dimensions) == 0 {
-		panic(c.err)
+		panic(*c.err)
 	}
 
 	var size C.uint
 	if C.GEOSCoordSeq_getSize_r(c.cHandle, cCoordSeq, &size) == 0 {
-		panic(c.err)
+		panic(*c.err)
 	}
 
 	var hasZ C.int
@@ -268,7 +268,7 @@ func (c *Context) newCoordsFromGEOSCoordSeq(cCoordSeq *C.struct_GEOSCoordSeq_t) 
 
 	flatCoords := make([]float64, size*dimensions)
 	if C.GEOSCoordSeq_copyToBuffer_r(c.cHandle, cCoordSeq, (*C.double)(&flatCoords[0]), hasZ, hasM) == 0 {
-		panic(c.err)
+		panic(*c.err)
 	}
 	coords := make([][]float64, size)
 	for i := range coords {
@@ -299,7 +299,7 @@ func (c *Context) newGEOSCoordSeqFromCoords(coords [][]float64) *C.struct_GEOSCo
 
 func (c *Context) newNonNilCoordSeq(cCoordSeq *C.struct_GEOSCoordSeq_t) *CoordSeq {
 	if cCoordSeq == nil {
-		panic(c.err)
+		panic(*c.err)
 	}
 	return c.newCoordSeqInternal(cCoordSeq, nil)
 }

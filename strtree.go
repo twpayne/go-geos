@@ -155,7 +155,7 @@ func (t *STRtree) Remove(g *Geom, value any) bool {
 		valueHandle.Delete()
 		return true
 	default:
-		panic(t.context.err)
+		panic(*t.context.err)
 	}
 }
 

@@ -39,7 +39,7 @@ func (pg *PrepGeom) Contains(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -57,7 +57,7 @@ func (pg *PrepGeom) ContainsProperly(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -71,7 +71,7 @@ func (pg *PrepGeom) ContainsXY(x, y float64) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -89,7 +89,7 @@ func (pg *PrepGeom) CoveredBy(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -107,7 +107,7 @@ func (pg *PrepGeom) Covers(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -125,7 +125,7 @@ func (pg *PrepGeom) Crosses(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -143,7 +143,7 @@ func (pg *PrepGeom) Disjoint(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -161,7 +161,7 @@ func (pg *PrepGeom) DistanceWithin(g *Geom, dist float64) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -179,7 +179,7 @@ func (pg *PrepGeom) Intersects(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -193,7 +193,7 @@ func (pg *PrepGeom) IntersectsXY(x, y float64) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -222,7 +222,7 @@ func (pg *PrepGeom) Overlaps(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -240,7 +240,7 @@ func (pg *PrepGeom) Touches(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
@@ -258,7 +258,7 @@ func (pg *PrepGeom) Within(g *Geom) bool {
 	case 1:
 		return true
 	default:
-		panic(pg.owner.context.err)
+		panic(*pg.owner.context.err)
 	}
 }
 
