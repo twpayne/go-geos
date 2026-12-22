@@ -47,3 +47,20 @@ func TestGeoJSONGeometryCollection(t *testing.T) {
 		`{"type":"LineString","coordinates":[[3,4],[5,6]]},`+
 		`{"type":"Point","coordinates":[7,8]}]}`, string(actual))
 }
+
+func TestGeoJSONMultiPointEmptyMember(t *testing.T) {
+	for _, tc := range []struct {
+		wkt      string
+		expected string
+	}{
+		{wkt: "MULTIPOINT (EMPTY, (1 2))", expected: `{"type":"MultiPoint","coordinates":[[1,2]]}`},
+		{wkt: "MULTIPOINT ((1 2), EMPTY, (3 4))", expected: `{"type":"MultiPoint","coordinates":[[1,2],[3,4]]}`},
+		{wkt: "MULTIPOINT ((1 2), EMPTY)", expected: `{"type":"MultiPoint","coordinates":[[1,2]]}`},
+	} {
+		t.Run(tc.wkt, func(t *testing.T) {
+			actual, err := json.Marshal(mustNewGeometryFromWKT(t, tc.wkt))
+			assert.NoError(t, err)
+			assert.Equal(t, tc.expected, string(actual))
+		})
+	}
+}

@@ -204,15 +204,22 @@ func geojsonWriteGeom(sb *strings.Builder, geom *geos.Geom) error {
 		if _, err := sb.WriteString(`,"coordinates":[`); err != nil {
 			return err
 		}
+		written := 0
 		for i, n := 0, geom.NumGeometries(); i < n; i++ {
-			if i != 0 {
+			point := geom.Geometry(i)
+			if point.IsEmpty() {
+				// An empty point has no position, so skip it as GEOS does.
+				continue
+			}
+			if written != 0 {
 				if err := sb.WriteByte(','); err != nil {
 					return err
 				}
 			}
-			if err := geojsonWriteCoordinates(sb, geom.Geometry(i)); err != nil {
+			if err := geojsonWriteCoordinates(sb, point); err != nil {
 				return err
 			}
+			written++
 		}
 		if err := sb.WriteByte(']'); err != nil {
 			return err
