@@ -55,7 +55,7 @@ func (f *Feature) UnmarshalJSON(data []byte) error {
 		return fmt.Errorf("not a Feature: %s", geoJSONFeature.Type)
 	}
 	f.ID = geoJSONFeature.ID
-	f.Geometry = *geoJSONFeature.Geometry
+	f.Geometry = derefGeometry(geoJSONFeature.Geometry)
 	f.Properties = geoJSONFeature.Properties
 	return nil
 }
@@ -95,11 +95,20 @@ func (fc *FeatureCollection) UnmarshalJSON(data []byte) error {
 		}
 		f := &Feature{
 			ID:         feature.ID,
-			Geometry:   *feature.Geometry,
+			Geometry:   derefGeometry(feature.Geometry),
 			Properties: feature.Properties,
 		}
 		featureCollection[i] = f
 	}
 	*fc = featureCollection
 	return nil
+}
+
+// derefGeometry returns *g, or the zero Geometry if g is nil, as it is for a
+// Feature whose geometry is null.
+func derefGeometry(g *geometry.Geometry) geometry.Geometry {
+	if g == nil {
+		return geometry.Geometry{}
+	}
+	return *g
 }

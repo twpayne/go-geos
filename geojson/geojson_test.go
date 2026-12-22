@@ -92,3 +92,38 @@ func TestFeatureCollection(t *testing.T) {
 		})
 	}
 }
+
+func TestFeatureNullGeometry(t *testing.T) {
+	feat := &geojson.Feature{
+		ID: "testID",
+	}
+	geoJSONStr := `{"id":"testID","type":"Feature","geometry":null}`
+
+	actualGeoJSON, err := feat.MarshalJSON()
+	assert.NoError(t, err)
+	assert.Equal(t, geoJSONStr, string(actualGeoJSON))
+
+	var actualFeat geojson.Feature
+	assert.NoError(t, actualFeat.UnmarshalJSON([]byte(geoJSONStr)))
+	assert.Equal(t, any("testID"), actualFeat.ID)
+	assert.Zero(t, actualFeat.Geometry.Geom)
+}
+
+func TestFeatureCollectionNullGeometry(t *testing.T) {
+	featureCollection := geojson.FeatureCollection{
+		{
+			ID: "testID",
+		},
+	}
+	geoJSONStr := `{"type":"FeatureCollection","features":[{"id":"testID","type":"Feature","geometry":null}]}`
+
+	actualGeoJSON, err := featureCollection.MarshalJSON()
+	assert.NoError(t, err)
+	assert.Equal(t, geoJSONStr, string(actualGeoJSON))
+
+	var actualFeatureCollection geojson.FeatureCollection
+	assert.NoError(t, actualFeatureCollection.UnmarshalJSON([]byte(geoJSONStr)))
+	assert.Equal(t, 1, len(actualFeatureCollection))
+	assert.Equal(t, any("testID"), actualFeatureCollection[0].ID)
+	assert.Zero(t, actualFeatureCollection[0].Geometry.Geom)
+}
